@@ -1,14 +1,11 @@
 name: publish
 
 on:
+  # Every push builds, also one that only touches flux/ or helmfile/: every commit has its images
+  # `sha-<sha7>`, the tag helmfile/scripts/branded_image_tag.sh names for HEAD. The tag commit of
+  # roll-out-staging is pushed with GITHUB_TOKEN, which triggers nothing, so it builds no loop; that
+  # job tags the images it rolls out with that commit's sha instead.
   push:
-    # flux/ and helmfile/ are deployment configuration, not image input. flux/ is also where the
-    # job roll-out-staging commits the tag it rolls out: building on those commits would make every
-    # rollout trigger the next build (GITHUB_TOKEN pushes trigger nothing anyway, a person's edit of
-    # flux/ would).
-    paths-ignore:
-      - 'flux/**'
-      - 'helmfile/**'
   # Rebuilds the images on the newest ocelot.social images of $OCELOT_VERSION without a commit here —
   # what a branch or `master` in .env needs, as their tags move.
   workflow_dispatch:
@@ -100,6 +97,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      # "Tag the images with the tag commit" adds a tag to the images it rolls out.
+      packages: write
     env:
       FLUX_WEBHOOK_URL: ${{ secrets.FLUX_WEBHOOK_URL }}
       FLUX_WEBHOOK_TOKEN: ${{ secrets.FLUX_WEBHOOK_TOKEN }}
@@ -108,6 +107,7 @@ jobs:
         with:
           ref: master
       - name: Write the image tag
+        id: roll-out
         run: |
           tag="master-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
           git config user.name 'github-actions[bot]'
@@ -127,11 +127,33 @@ jobs:
             git commit --quiet -am "chore(staging): roll out ${tag}"
             if git push --quiet origin HEAD:master; then
               echo "rolled out ${tag}"
+              echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              echo "tag=${tag}" >> "$GITHUB_OUTPUT"
               exit 0
             fi
           done
           echo "::error::could not push the image tag after three attempts"
           exit 1
+      # The tag commit is a commit of master like any other: deploying a checkout of it
+      # (helmfile/scripts/branded_image_tag.sh) asks for `sha-<its sha7>`. No build ran for it, so
+      # the images just built get that tag too — same images, only one more name in the registry.
+      - name: Log in to the Container registry
+        if: ${{ steps.roll-out.outputs.commit != '' }}
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the images with the tag commit
+        if: ${{ steps.roll-out.outputs.commit != '' }}
+        env:
+          COMMIT: ${{ steps.roll-out.outputs.commit }}
+          TAG: ${{ steps.roll-out.outputs.tag }}
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for app in backend webapp maintenance backend-seed; do
+            docker buildx imagetools create --tag "${repo}/${app}:sha-${COMMIT::7}" "${repo}/${app}:${TAG}"
+          done
       # Only a hint: Flux finds the commit within a minute anyway. Skipped while the secrets are not
       # set.
       - name: Notify Flux

@@ -49,10 +49,13 @@ Staging (`paxfamily.social.stage.ocelot-social.it4c.org`) is deployed by Flux on
 `flux/staging/` ([IT4Change/flux](https://github.com/IT4Change/flux), `clusters/staging/`). Nothing
 is applied by hand, and no cluster credential is on GitHub.
 
-- **A push to master** builds the images (`publish.yml`), tagged `master-<run number>-<sha7>`. The
-  job `roll-out-staging` then commits that tag into `flux/staging/` and tells Flux, which rolls it
-  out. Pull before you push: those commits are the workflow's.
-- **A change under `flux/`** (values, manifests) is rolled out as it is, without a build.
+- **Every push** builds the images (`publish.yml`), tagged `sha-<sha7>` and, on a branch,
+  `<branch>-<run number>-<sha7>`, also when it only touches `flux/` or `helmfile/`. On master the
+  job `roll-out-staging` then commits that tag into `flux/staging/`, tags the images with that tag
+  commit's `sha-<sha7>` as well, and tells Flux, which rolls it out. So every commit of master has
+  its images. Pull before you push: those commits are the workflow's.
+- **A change under `flux/`** (values, manifests) is rolled out by Flux as it is, and then once more
+  with the images its push built (same content, new tag).
 - **A new ocelot.social release**: raise `OCELOT_VERSION` (and the chart refs, see above) and push.
   To rebuild on moving ocelot.social tags without a commit here: Actions → publish → Run workflow.
   That build gets a higher run number and is rolled out the same way.
@@ -82,9 +85,7 @@ undo it.
   `www.frieden.social` redirect to it (`REDIRECT_DOMAINS` in
   `helmfile/environments/production.yaml.gotmpl`), each with a certificate of its own. DNS of all
   four has to point at the cluster's ingress before the apply, or Let's Encrypt fails.
-- **Image tag**: `helmfile/scripts/branded_image_tag.sh` gives `sha-<sha7>` of HEAD. Only commits
-  outside `flux/` and `helmfile/` are built (`publish.yml`), so on any other HEAD set `IMAGE_TAG=…`.
+- **Image tag**: `helmfile/scripts/branded_image_tag.sh` gives `sha-<sha7>` of HEAD, which every
+  pushed commit has once its `publish` run is done. `IMAGE_TAG=…` overrides it.
 - **Secrets**: `helmfile/environments/production.secrets.yaml`, sops-encrypted like the staging ones.
-  It is named `_production.secrets.yaml` until production goes live, so `helmfile -e production`
-  cannot run by accident.
 - **E-mail** goes out as `noreply@paxfamily.social`, which needs SPF and DKIM for that domain.
