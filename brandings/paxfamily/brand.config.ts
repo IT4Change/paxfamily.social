@@ -93,7 +93,9 @@ export default defineBranding({
       'imprint',
     ],
   },
-  // Labels of the re-purposed footer slots (links.pages above). Other locales fall back to English.
+  // Labels of the re-purposed footer slots (links.pages above), in the languages of pax.family and
+  // worded as there. pax.family picks its language from the browser, its URLs are the same in every
+  // language. Other locales of ocelot.social fall back to English.
   locales: {
     de: {
       site: {
@@ -106,9 +108,33 @@ export default defineBranding({
     en: {
       site: {
         paxFamily: 'PAX Family',
-        paxMission: 'Mission statement',
+        paxMission: 'Guiding Principles',
         paxPress: 'Press',
         paxCooperations: 'Cooperations',
+      },
+    },
+    es: {
+      site: {
+        paxFamily: 'PAX Family',
+        paxMission: 'Principios rectores',
+        paxPress: 'Prensa',
+        paxCooperations: 'Cooperaciones',
+      },
+    },
+    fr: {
+      site: {
+        paxFamily: 'PAX Family',
+        paxMission: 'Principes directeurs',
+        paxPress: 'Presse',
+        paxCooperations: 'Coopérations',
+      },
+    },
+    ru: {
+      site: {
+        paxFamily: 'PAX Family',
+        paxMission: 'Устав',
+        paxPress: 'Пресса',
+        paxCooperations: 'Партнёрства',
       },
     },
   },
