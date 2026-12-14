@@ -1,25 +1,32 @@
 /*
  * paxfamily style overrides, served from the brand's assets folder and injected at runtime
- * (branding.assets.css). The header is cream like pax.family's (--color-header-background), with a
- * thin warm border below and the navigation in the violet of the logo; colours come from the runtime
- * custom properties of theme.css.
+ * (branding.assets.css). The header is violet (--color-header-background), so its navigation is set
+ * light here; colours come from the runtime custom properties of tokens.css.
  */
 
-.main-navigation {
-  border-bottom: 1px solid var(--color-header-border);
-}
 .main-navigation a {
-  color: var(--color-primary);
+  color: #fff;
   font-weight: 500;
 }
 .main-navigation a:hover {
-  color: var(--color-primary-hover);
+  color: hsla(0, 0%, 100%, 0.8);
 }
 .main-navigation .router-link-exact-active {
-  color: var(--color-header-active) !important;
+  color: var(--color-secondary) !important;
 }
 .main-navigation .locale-menu {
-  color: var(--color-primary);
+  color: #fff;
+}
+.main-navigation .os-button {
+  color: #fff !important;
+}
+
+/* Unread counters (chat, notifications): the framework's red clashes with the violet header, so
+   here they take the orange accent, with dark violet text for contrast. Only in the header —
+   elsewhere red keeps its warning meaning. */
+.main-navigation .os-counter-icon__count--danger {
+  background-color: var(--color-secondary);
+  color: var(--color-secondary-contrast);
 }
 
 /* avoid uppercase for user slug */

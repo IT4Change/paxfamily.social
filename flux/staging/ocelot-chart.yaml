@@ -1,4 +1,5 @@
-# The ocelot.social charts, straight from its repository. Only the charts are fetched.
+# The ocelot.social charts, straight from its repository. Only the charts are fetched, at the release
+# the images are built on (OCELOT_VERSION in ../../.env — raise both together).
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:
@@ -8,7 +9,7 @@ spec:
   interval: 10m
   url: https://github.com/Ocelot-Social-Community/Ocelot-Social
   ref:
-    branch: master
+    tag: 3.22.0
   ignore: |
     /*
     !/deployment/helm/charts/

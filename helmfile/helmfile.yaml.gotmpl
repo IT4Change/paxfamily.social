@@ -12,8 +12,10 @@ environments:
       - ./environments/production.secrets.yaml
 ---
 repositories:
+  # The charts at the release the images are built on (OCELOT_VERSION in ../.env — raise both
+  # together, and flux/staging/ocelot-chart.yaml with them).
   - name: ocelot-social
-    url: git+https://github.com/Ocelot-Social-Community/Ocelot-Social@deployment/helm/charts
+    url: git+https://github.com/Ocelot-Social-Community/Ocelot-Social@deployment/helm/charts?ref=3.22.0
 
 releases:
   - name: {{ .StateValues.deploy.RELEASE_NAME_OCELOT }}

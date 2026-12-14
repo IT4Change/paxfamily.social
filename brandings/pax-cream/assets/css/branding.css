@@ -1,0 +1,37 @@
+/*
+ * pax-cream style overrides, served from the brand's assets folder and injected at runtime
+ * (branding.assets.css). The header is cream like pax.family's (--color-header-background), with a
+ * thin warm border below and the navigation in the violet of the logo; colours come from the runtime
+ * custom properties of tokens.css.
+ */
+
+/* Variables of this brand, no framework tokens (those are in tokens.css). */
+:root {
+  --color-header-border: rgb(224, 212, 196);
+  /* The active navigation entry: pax.family marks it orange, but its orange reaches only 2:1 on the
+     cream header. This darker orange keeps the hue at 4.7:1 (WCAG AA). */
+  --color-header-active: rgb(163, 84, 0);
+}
+
+
+.main-navigation {
+  border-bottom: 1px solid var(--color-header-border);
+}
+.main-navigation a {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+.main-navigation a:hover {
+  color: var(--color-primary-hover);
+}
+.main-navigation .router-link-exact-active {
+  color: var(--color-header-active) !important;
+}
+.main-navigation .locale-menu {
+  color: var(--color-primary);
+}
+
+/* avoid uppercase for user slug */
+span.slug {
+  text-transform: none;
+}

@@ -1,5 +1,5 @@
 domain: {{ .StateValues.deploy.DOMAIN }}
-redirect_domains: {{ .StateValues.deploy.REDIRECT_DOMAINS }}
+redirect_domains: {{ .StateValues.deploy.REDIRECT_DOMAINS | toJson }}
 
 cert_manager:
   issuer: {{ .Release.Name }}-letsencrypt-prod

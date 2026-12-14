@@ -1,0 +1,8 @@
+/* Gantari, the typeface of pax.family (SIL Open Font License, see ../fonts/OFL.txt). The url() is
+   relative to this stylesheet, which the webapp serves from /branding/<id>/assets/css/. */
+@font-face {
+  font-family: 'Gantari';
+  src: url('../fonts/Gantari-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}

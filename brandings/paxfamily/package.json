@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@ocelot-social/branding": "^0.0.1",
+    "@ocelot-social/branding": "^0.2.5",
     "typescript": "^5.6.0"
   }
 }

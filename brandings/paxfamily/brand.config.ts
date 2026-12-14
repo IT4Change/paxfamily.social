@@ -1,14 +1,15 @@
 // paxfamily: the brand of paxfamily.social — the network of the PAX Family, around the PAX World Peace
 // Festival. The network's active brand (OCELOT_ACTIVE_BRANDING=paxfamily): its style follows the
-// current pax.family website (light cream header, violet logo), and it carries the identity and links.
+// first pax.family website (violet header, white dove), and it carries the identity and links. The
+// style of the current website (cream header, violet logo) is the brand pax-cream.
 //
 // Authored in TypeScript against @ocelot-social/branding: `defineBranding` type-checks these
 // overrides against the branding schema; a wrong key or type FAILS the build. Only values that
 // differ from the framework defaults are set (sparse override).
 //
 // Paths are ROOT-relative to this folder; the build namespaces them to /branding/paxfamily/….
-// Colours and the Gantari font are CSS (assets/css/theme.css), the header navigation rules are in
-// assets/css/branding.css — both listed under `assets.css`, applied at runtime.
+// CSS, applied at runtime (`assets.css`): framework tokens (colours, fonts) in assets/css/tokens.css,
+// the Gantari font in assets/css/fonts.css, the header navigation rules in assets/css/branding.css.
 //
 // The site only publishes raster logos, so the logos here are PNG; vector originals from PAX would
 // be sharper.
@@ -38,8 +39,8 @@ export default defineBranding({
     progressBarColorType: 'uni',
   },
   logos: {
-    // Violet dove and "PAX" on transparent, as in the header of pax.family — without the year
-    // ("2026") the site prints above "PAX", so the logo does not age with every festival.
+    // White dove and "PAX" on transparent — made for the violet header. Cropped from the old
+    // pax.family text logo, without the "Welt Friedens Festival" lines, illegible at this size.
     headerPath: 'assets/logo-header.png',
     headerMobilePath: 'assets/logo-header.png',
     headerWidth: '60px',
@@ -50,29 +51,72 @@ export default defineBranding({
     passwordResetPath: 'assets/logo-circle.png',
   },
   links: {
-    // Pages pax.family has. Terms, code of conduct and data privacy stay the framework's until PAX
-    // provides texts for the network: the ones on pax.family (/agb, /datenschutz) cover the festival
-    // and the website, not this platform.
+    // Ocelot has eight fixed footer slots and no free links, so slots without a page of their own here
+    // are re-purposed for pages of pax.family and relabelled (footerIdent → `locales` below). Each
+    // slot still shows up where the webapp uses it outside the footer:
+    //   organization  → pax.family itself; also the logo link on login, registration, password reset.
+    //   codeOfConduct → the Leitbild (PAX has no code of conduct for the network); footer only.
+    //   support       → Presse; footer only (contact for errors comes from SUPPORT_LINK, ENV).
+    //   donate        → Kooperationen; also the donation bar, which shows only if an admin enables
+    //                   donations — pax.family has no donation page.
+    //   faq           → pax.family/info, not in the footer; the help link of the post form.
+    // Terms and data privacy are those of pax.family, which cover the network too.
     pages: {
-      organization: { externalLink: { url: 'https://pax.family/leitbild', target: '_blank' } },
-      imprint: { externalLink: { url: 'https://pax.family/impressum', target: '_blank' } },
+      organization: {
+        externalLink: { url: 'https://pax.family/', target: '_blank' },
+        internalPage: { footerIdent: 'site.paxFamily' },
+      },
+      codeOfConduct: {
+        externalLink: { url: 'https://pax.family/leitbild', target: '_blank' },
+        internalPage: { footerIdent: 'site.paxMission' },
+      },
+      support: {
+        externalLink: { url: 'https://pax.family/presse', target: '_blank' },
+        internalPage: { footerIdent: 'site.paxPress' },
+      },
+      donate: {
+        externalLink: { url: 'https://pax.family/kooperationen', target: '_blank' },
+        internalPage: { footerIdent: 'site.paxCooperations' },
+      },
       faq: { externalLink: { url: 'https://pax.family/info', target: '_blank' } },
-      support: { externalLink: { url: 'https://pax.family/kontakt', target: '_blank' } },
+      termsAndConditions: { externalLink: { url: 'https://pax.family/agb', target: '_blank' } },
+      dataPrivacy: { externalLink: { url: 'https://pax.family/datenschutz', target: '_blank' } },
+      imprint: { externalLink: { url: 'https://pax.family/impressum', target: '_blank' } },
     },
-    // No "donate": pax.family has no donation page any more (the former /unterstuetzung is gone),
-    // and the framework default would send people to ocelot.social's.
     footerOrder: [
       'organization',
-      'termsAndConditions',
       'codeOfConduct',
-      'dataPrivacy',
-      'faq',
       'support',
+      'donate',
+      'termsAndConditions',
+      'dataPrivacy',
       'imprint',
     ],
   },
+  // Labels of the re-purposed footer slots (links.pages above). Other locales fall back to English.
+  locales: {
+    de: {
+      site: {
+        paxFamily: 'PAX Family',
+        paxMission: 'Leitbild',
+        paxPress: 'Presse',
+        paxCooperations: 'Kooperationen',
+      },
+    },
+    en: {
+      site: {
+        paxFamily: 'PAX Family',
+        paxMission: 'Mission statement',
+        paxPress: 'Press',
+        paxCooperations: 'Cooperations',
+      },
+    },
+  },
   assets: {
-    css: ['assets/css/theme.css', 'assets/css/branding.css'],
+    // tokens.css last: framework tokens only. With ocelot.social 3.23 it moves to `tokens:` (checked
+    // against the framework, folded into css by the build); 3.22 does not know that field and fails
+    // its type-check on it.
+    css: ['assets/css/fonts.css', 'assets/css/branding.css', 'assets/css/tokens.css'],
     favicon: 'assets/favicon.ico',
     // The square raster icon: apple-touch-icon (iOS home screen) + PWA install icon.
     icon: 'assets/icon.png',

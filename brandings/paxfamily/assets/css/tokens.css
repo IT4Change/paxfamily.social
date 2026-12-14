@@ -1,23 +1,21 @@
 /*
- * Runtime theme for pax-classic (the first pax.family website): CSS custom properties, authored as CSS.
+ * Framework tokens of paxfamily (paxfamily.social), in the look of the first pax.family website: CSS
+ * custom properties, authored as CSS.
  *
- * This file is the only source for the theme. When packing the archive the build raises the `:root`
- * selector below to `:root:root`, so these values outrank the framework defaults regardless of load
- * order, and it reads `--color-primary` out for the PWA/browser-chrome colour.
+ * Only names of the framework (FRAMEWORK_TOKENS of @ocelot-social/branding) — meant for
+ * `assets.tokens`, whose check fails the build on a token the framework renamed or removed. That field
+ * comes with ocelot.social 3.23; until then this file is listed under `assets.css` only. Variables of
+ * the brand's own belong in branding.css, the font in fonts.css.
+ *
+ * When packing the archive the build raises the `:root` selector below to `:root:root`, so these
+ * values outrank the framework defaults regardless of load order, and it reads `--color-primary` out
+ * for the PWA/browser-chrome colour.
  *
  * Colours are those of pax.family (its Tailwind palette): deep violet #342268 (`pax-deep`, also its
  * manifest theme colour), violet #662D91 (`pax-purple`) and orange #F7941D / #F99C25 (`pax-gold`).
- * Violet carries the app, orange is the accent.
+ * Violet carries the app, orange is the accent. The header is the deep violet, with the white dove
+ * and the navigation set light on it (branding.css).
  */
-
-/* Gantari, the typeface of pax.family (SIL Open Font License, see ../fonts/OFL.txt). The url() is
-   relative to this stylesheet, which the webapp serves from /branding/<id>/assets/css/. */
-@font-face {
-  font-family: 'Gantari';
-  src: url('../fonts/Gantari-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
 
 :root {
   --color-primary: rgb(52, 34, 104);

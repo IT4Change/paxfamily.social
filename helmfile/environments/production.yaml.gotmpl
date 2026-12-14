@@ -4,7 +4,12 @@ deploy:
     GITHUB_REPOSITORY: it4change/paxfamily.social
     IMAGE_TAG: {{ $image_tag }}
     DOMAIN: paxfamily.social
-    REDIRECT_DOMAINS: []
+    # Redirected to DOMAIN, each with its own certificate: the www of the main domain, and the alias
+    # frieden.social with its www. DNS of all of them has to point at the cluster's ingress.
+    REDIRECT_DOMAINS:
+      - www.paxfamily.social
+      - frieden.social
+      - www.frieden.social
     NAMESPACE: paxfamily-social-production
     RELEASE_NAME_OCELOT: paxfamily-social-ocelot
     NEO4J_STORAGE: "25Gi"

@@ -12,8 +12,14 @@ without a rebuild.
 
 | Brand | Contents |
 | --- | --- |
-| `brandings/paxfamily/` | **Active** (`OCELOT_ACTIVE_BRANDING=paxfamily`). Style of the current pax.family website (cream header, violet logo) plus the network's identity: name, description, organisation, links. |
-| `brandings/pax-classic/` | Style only (`theme` + `logos`) of the first pax.family website: violet header, white dove. Meant to be composed with the identity of `paxfamily`: `{"theme": "pax-classic", "logos": "pax-classic"}`. |
+| `brandings/paxfamily/` | **Active** (`OCELOT_ACTIVE_BRANDING=paxfamily`). Style of the first pax.family website (violet header, white dove) plus the network's identity: name, description, organisation, links. |
+| `brandings/pax-cream/` | Style only (`theme` + `logos`) of the current pax.family website: cream header, violet logo. Meant to be composed with the identity of `paxfamily`: `{"theme": "pax-cream", "logos": "pax-cream"}`. |
+
+The network's look sits in `paxfamily` itself, not in a composition, because a composition is only an
+admin setting in the database today: the deployment cannot preset it, a reseed loses it, and the
+maintenance page does not follow it
+([ocelot.social#11415](https://github.com/Ocelot-Social-Community/Ocelot-Social/issues/11415)). Once
+that is solved, the first website's look can become a style-only brand of its own again.
 
 Which brand the network renders is deployment configuration, not part of the images:
 `OCELOT_ACTIVE_BRANDING` (set for backend, webapp and maintenance in `docker-compose.yml` and
@@ -22,15 +28,20 @@ one page per brand and serves the one `OCELOT_ACTIVE_BRANDING` names — an admi
 reach it. `middlewares/` and `data/` are compiled into the backend image, so at most one brand may
 ship them.
 
+Each brand's CSS is split in three: `assets/css/tokens.css` holds framework tokens only (colours,
+fonts), `fonts.css` the Gantari font, `branding.css` the rules and the brand's own variables. With
+ocelot.social 3.23 `tokens.css` moves from `assets.css` to `assets.tokens`, whose check fails the
+build on a token the framework renamed or removed; 3.22 does not know that field and fails on it.
+
 Build a brand archive locally: `npm run build` inside its folder (writes `dist/`, git-ignored).
 
 ## Deployment
 
-`OCELOT_VERSION` in `.env` selects the ocelot.social images the brand images are built on. It is
-bound to `multi-brand-repo`, the branch of
-[ocelot.social#10912](https://github.com/Ocelot-Social-Community/Ocelot-Social/pull/10912): its images
-are the first that bake the `brandings/` layout. Back to `master` once that is merged. The workflow
-appends `.env` to `$GITHUB_ENV`, so it holds plain `KEY=value` lines only, no comments.
+`OCELOT_VERSION` in `.env` selects the ocelot.social release the brand images are built on (its
+`-build` and `-base` images). The charts are taken from the same release: raise
+`flux/staging/ocelot-chart.yaml` (`ref.tag`) and `helmfile/helmfile.yaml.gotmpl` (`?ref=`) together
+with it. The workflow appends `.env` to `$GITHUB_ENV`, so it holds plain `KEY=value` lines only, no
+comments.
 
 ### Staging: Flux
 
@@ -42,8 +53,9 @@ is applied by hand, and no cluster credential is on GitHub.
   job `roll-out-staging` then commits that tag into `flux/staging/` and tells Flux, which rolls it
   out. Pull before you push: those commits are the workflow's.
 - **A change under `flux/`** (values, manifests) is rolled out as it is, without a build.
-- **Newer ocelot.social images** on the branch in `.env`: Actions → publish → Run workflow. That
-  build gets a higher run number and is rolled out the same way.
+- **A new ocelot.social release**: raise `OCELOT_VERSION` (and the chart refs, see above) and push.
+  To rebuild on moving ocelot.social tags without a commit here: Actions → publish → Run workflow.
+  That build gets a higher run number and is rolled out the same way.
 - **Reseeding** (wipes the database): once, by listing `reseed.yaml` in
   `flux/staging/kustomization.yaml` and pushing; again, by raising the number in its name. On a
   schedule: `suspend: false` in `flux/staging/seed.yaml`. Right now, with cluster access:
@@ -64,5 +76,15 @@ undo it.
 
 ### Production: helmfile
 
-`helmfile -e production apply`, by hand. E-mail goes out as `noreply@paxfamily.social`, which needs
-SPF and DKIM for that domain.
+`helmfile -e production apply`, by hand, from a checkout of master that is pushed and built.
+
+- **Domains**: `paxfamily.social` is the network. `www.paxfamily.social`, `frieden.social` and
+  `www.frieden.social` redirect to it (`REDIRECT_DOMAINS` in
+  `helmfile/environments/production.yaml.gotmpl`), each with a certificate of its own. DNS of all
+  four has to point at the cluster's ingress before the apply, or Let's Encrypt fails.
+- **Image tag**: `helmfile/scripts/branded_image_tag.sh` gives `sha-<sha7>` of HEAD. Only commits
+  outside `flux/` and `helmfile/` are built (`publish.yml`), so on any other HEAD set `IMAGE_TAG=…`.
+- **Secrets**: `helmfile/environments/production.secrets.yaml`, sops-encrypted like the staging ones.
+  It is named `_production.secrets.yaml` until production goes live, so `helmfile -e production`
+  cannot run by accident.
+- **E-mail** goes out as `noreply@paxfamily.social`, which needs SPF and DKIM for that domain.
