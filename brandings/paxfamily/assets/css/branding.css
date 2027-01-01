@@ -21,6 +21,13 @@
   color: #fff !important;
 }
 
+/* An open menu's trigger in the header (the avatar menu, for one): Ocelot colours it with
+   --text-color-link-active, the violet highlight, which hardly shows on the violet header. Here it
+   takes the orange accent, as the active navigation entry does. */
+.main-navigation .os-popover__trigger:has([aria-expanded='true']) a {
+  color: var(--color-secondary);
+}
+
 /* Unread counters (chat, notifications): the framework's red clashes with the violet header, so
    here they take the orange accent, with dark violet text for contrast. Only in the header —
    elsewhere red keeps its warning meaning. */
